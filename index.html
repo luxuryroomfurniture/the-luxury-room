@@ -1,0 +1,630 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Configurator | The Luxury Room</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Cairo', 'sans-serif'],
+                        serif: ['Playfair Display', 'Amiri', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            bg: '#F6F5F2', text: '#0B1325', accent: '#D4AF37', light: '#FFFFFF', border: '#E5E2DC'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #F6F5F2; color: #0B1325; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .swatch-active { border: 2px solid #D4AF37; transform: scale(1.05); }
+        .canvas-container { position: relative; width: 100%; height: 100%; cursor: grab; }
+        .canvas-container:active { cursor: grabbing; }
+        .canvas-hint { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); background: rgba(11, 19, 37, 0.7); color: white; padding: 8px 16px; border-radius: 20px; font-size: 12px; pointer-events: none; letter-spacing: 1px; backdrop-filter: blur(4px); z-index: 20; text-align: center; width: max-content;}
+        
+        html, body { height: 100%; overflow-x: hidden; }
+        @media (min-width: 1024px) { body { overflow: hidden; } }
+
+        #ai-chat-panel { transition: all 0.3s ease-in-out; transform: translateY(120%); opacity: 0; }
+        #ai-chat-panel.open { transform: translateY(0); opacity: 1; }
+        .chat-message { max-width: 85%; margin-bottom: 12px; font-size: 13px; line-height: 1.5; padding: 10px 14px; border-radius: 12px; }
+        .chat-user { background-color: #D4AF37; color: white; margin-left: auto; border-bottom-right-radius: 2px; }
+        .chat-ai { background-color: #F6F5F2; color: #0B1325; border: 1px solid #E5E2DC; margin-right: auto; border-bottom-left-radius: 2px; }
+        .typing-indicator span { display: inline-block; width: 4px; height: 4px; background-color: #0B1325; border-radius: 50%; margin: 0 2px; animation: bounce 1.4s infinite ease-in-out both; }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+    </style>
+</head>
+<body class="antialiased flex flex-col font-sans selection:bg-brand-accent selection:text-white lg:h-screen">
+
+    <nav class="w-full z-50 py-4 px-6 md:px-8 flex justify-between items-center bg-white/90 backdrop-blur-md shadow-sm border-b border-brand-border shrink-0 fixed lg:relative top-0 left-0">
+        <a href="home.html" class="flex flex-col items-start">
+            <h1 class="font-serif text-xl md:text-2xl font-semibold tracking-widest uppercase text-brand-text">The Luxury Room</h1>
+        </a>
+        <div class="hidden md:flex gap-10 text-sm font-medium tracking-wide uppercase text-brand-text">
+            <a href="home.html" class="hover:text-brand-accent transition duration-300" data-i18n="navHome">Home</a>
+            <a href="collections.html" class="hover:text-brand-accent transition duration-300" data-i18n="navCollections">Collections</a>
+            <a href="index.html" class="text-brand-accent border-b border-brand-accent pb-1" data-i18n="navConfig">Configurator</a>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="toggleLanguage()" class="flex items-center gap-2 text-xs font-bold tracking-widest uppercase hover:text-brand-accent transition border border-brand-text px-3 py-1 rounded">
+                <i class="fa-solid fa-globe"></i> <span id="lang-btn-text">عربي</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="flex-1 flex flex-col lg:flex-row relative mt-[72px] lg:mt-0 lg:overflow-hidden h-full">
+        
+        <aside class="w-full lg:w-80 bg-brand-light lg:border-r border-brand-border lg:overflow-y-auto hide-scrollbar shrink-0 p-6 flex flex-col gap-8 order-2 lg:order-1 border-t lg:border-t-0 z-10">
+            <div>
+                <h2 class="font-serif text-lg mb-4 uppercase tracking-wider text-brand-text" data-i18n="confItemSelect">Item Selector</h2>
+                <select id="item-selector" onchange="switchProduct(this.value)" class="w-full p-3 border border-brand-border rounded bg-brand-bg font-sans text-sm focus:outline-none focus:border-brand-accent shadow-sm">
+                    <option value="wardrobe" selected data-i18n="itemWardrobe">1. Salt Bespoke Wardrobe</option>
+                    <option value="bed" data-i18n="itemBed">2. Amman Master Bed</option>
+                    <option value="dresser" data-i18n="itemDresser">3. Zarqa Executive Dresser</option>
+                    <option value="nightstand" data-i18n="itemNightstand">4. Irbid Bedside Nightstand</option>
+                </select>
+            </div>
+            <div id="dynamic-specs-area" class="space-y-6"></div>
+        </aside>
+
+        <div class="w-full h-[50vh] min-h-[400px] lg:h-auto lg:min-h-0 flex-1 relative order-1 lg:order-2 bg-[#EBE9E4]">
+            <div id="canvas-container" class="canvas-container"></div>
+            <div class="canvas-hint uppercase tracking-wider" id="canvas-hint" data-i18n="hint3D">Drag to rotate • Click glass doors to open</div>
+        </div>
+
+        <aside class="w-full lg:w-80 bg-brand-light lg:border-l border-brand-border lg:overflow-y-auto hide-scrollbar shrink-0 p-6 flex flex-col justify-between order-3 z-10 pb-24 lg:pb-6">
+            <div id="dynamic-config-area" class="space-y-8"></div>
+
+            <div class="mt-8 space-y-4">
+                <div class="p-4 bg-gray-50 border border-brand-border rounded">
+                    <p class="text-xs text-gray-500 uppercase tracking-widest mb-1" data-i18n="sumTitle">Current Build:</p>
+                    <p class="text-sm font-medium text-brand-text" id="summary-text">Loading...</p>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-brand-border">
+                    <span class="text-gray-600 text-sm font-medium" data-i18n="priceEst">Estimated Price</span>
+                    <span class="font-serif text-xl text-brand-text font-semibold" id="price-text">0 JOD</span>
+                </div>
+                <button onclick="sendToWhatsApp()" class="w-full py-4 bg-brand-text text-white font-medium text-sm tracking-wider uppercase hover:bg-brand-accent transition flex items-center justify-center gap-2 rounded shadow-lg">
+                    <i class="fa-brands fa-whatsapp text-lg"></i> <span data-i18n="btnConsult">Consult on WhatsApp</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Floating AI Button -->
+        <button onclick="toggleAIChat()" class="fixed bottom-6 right-6 lg:bottom-10 lg:right-[340px] bg-brand-accent text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center text-xl hover:scale-105 transition-transform z-40 group">
+            <i class="fa-solid fa-sparkles group-hover:animate-pulse"></i>
+        </button>
+
+        <!-- AI Chat Window -->
+        <div id="ai-chat-panel" class="fixed bottom-24 right-6 lg:bottom-28 lg:right-[340px] w-80 lg:w-96 bg-white rounded-xl shadow-2xl border border-brand-border flex flex-col z-40 overflow-hidden" style="height: 450px;">
+            <div class="bg-brand-text text-white p-4 flex justify-between items-center shrink-0">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-wand-magic-sparkles text-brand-accent"></i>
+                    <h3 class="font-serif font-medium tracking-wide" data-i18n="aiTitle">AI Design Assistant</h3>
+                </div>
+                <button onclick="toggleAIChat()" class="text-gray-300 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="ai-chat-messages" class="flex-1 p-4 overflow-y-auto bg-gray-50 flex flex-col">
+                <div class="chat-message chat-ai" data-i18n="aiWelcome">
+                    Welcome! I am your personal design assistant. How can I help you style this piece today?
+                </div>
+            </div>
+            <div class="p-3 bg-white border-t border-brand-border flex gap-2 shrink-0">
+                <input type="text" id="ai-chat-input" class="flex-1 border border-gray-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-brand-accent" data-i18n="aiPlaceholder" placeholder="Ask for styling advice..." onkeypress="handleAIChatEnter(event)">
+                <button onclick="sendAIPrompt()" class="bg-brand-accent text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-[#b8952b] transition">
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const dict = {
+            en: {
+                navHome: "Home", navCollections: "Collections", navConfig: "Configurator",
+                hint3D: "Drag to rotate • Click glass doors to open",
+                confItemSelect: "Item Selector", 
+                itemWardrobe: "1. Salt Bespoke Wardrobe", itemBed: "2. Amman Master Bed", itemDresser: "3. Zarqa Executive Dresser", itemNightstand: "4. Irbid Bedside Nightstand",
+                
+                confSpecs: "Specifications", specTitle: "Product Name", 
+                bedSize: "Mattress Dimensions", sizeTwin: "Twin (97 x 190 cm)", sizeTwinxl: "Twin XL (97 x 200 cm)", sizeFull: "Full (135 x 190 cm)", sizeQueen: "Queen (150 x 200 cm)", sizeKing: "King (193 x 200 cm)", sizeCalking: "California King (183 x 213 cm)",
+                specHbThickness: "Headboard Thickness (cm)",
+                specDoors: "Wardrobe Height", specMount: "Mount Style",
+                sizeMasterWardrobe: "Master Suite (260cm H)", sizeYouthWardrobe: "Youth Room (220cm H)",
+                specDresserSize: "Dresser Size", sizeDresserStd: "Standard Bureau (200cm)", sizeDresserLrg: "Large Modern (130cm)", sizeDresserCmp: "Compact Wall (120cm)",
+                
+                confTitle: "Configuration",
+                optWood: "Base Wood", woodLatte: "Indonesian<br>Latte", woodEgger: "German<br>Egger", woodWalnut: "Premium<br>Walnut",
+                optFace: "Door/Drawer Style", faceSolid: "Solid Wood", faceCenterGlass: "Center Glass Display", faceAllGlass: "Full Glass Showcase",
+                optMechanics: "Hardware Upgrades", mechSoftClose: "Premium Soft-Close Hinges",
+                optLighting: "Internal Lighting", lightSmartLed: "Smart LED Sensors",
+
+                sumTitle: "Current Build:", priceEst: "Estimated Price", btnConsult: "Consult on WhatsApp",
+                aiTitle: "AI Design Assistant", aiWelcome: "Welcome! I am your personal design assistant. How can I help you style this piece today?", aiPlaceholder: "Ask for styling advice...", aiError: "Sorry, I am having trouble connecting right now."
+            },
+            ar: {
+                navHome: "الرئيسية", navCollections: "التشكيلات", navConfig: "أداة التصميم",
+                hint3D: "اسحب للتدوير • انقر الأبواب الزجاجية للفتح",
+                confItemSelect: "اختر القطعة", 
+                itemWardrobe: "١. خزانة السلط للملابس", itemBed: "٢. سرير عمّان الماستر", itemDresser: "٣. خزانة الزرقاء التنفيذية", itemNightstand: "٤. طاولة إربد الجانبية",
+                
+                confSpecs: "المواصفات", specTitle: "اسم المنتج", 
+                bedSize: "أبعاد المرتبة", sizeTwin: "مفرد (97 × 190 سم)", sizeTwinxl: "مفرد طويل (97 × 200 سم)", sizeFull: "مزدوج (135 × 190 سم)", sizeQueen: "كوين (150 × 200 سم)", sizeKing: "كينغ (193 × 200 سم)", sizeCalking: "كاليفورنيا كينغ (183 × 213 سم)",
+                specHbThickness: "سماكة الرأسية (سم)",
+                specDoors: "ارتفاع الخزانة", specMount: "طريقة التثبيت",
+                sizeMasterWardrobe: "جناح ماستر (ارتفاع 260سم)", sizeYouthWardrobe: "غرفة شبابية (ارتفاع 220سم)",
+                specDresserSize: "حجم الخزانة (البيرو)", sizeDresserStd: "بيرو قياسي (200سم)", sizeDresserLrg: "بيرو حديث كبير (130سم)", sizeDresserCmp: "بيرو جداري مدمج (120سم)",
+                
+                confTitle: "خيارات التصميم",
+                optWood: "خشب القاعدة", woodLatte: "لاتيه<br>إندونيسي", woodEgger: "إيجر<br>ألماني", woodWalnut: "جوز<br>فاخر",
+                optFace: "تصميم الأبواب", faceSolid: "خشب صلب", faceCenterGlass: "عرض زجاجي وسطي", faceAllGlass: "واجهة زجاجية كاملة",
+                optMechanics: "ترقيات المفصلات", mechSoftClose: "مفصلات إغلاق هيدروليكي ناعم",
+                optLighting: "الإضاءة الداخلية", lightSmartLed: "إضاءة LED بحساسات ذكية",
+
+                sumTitle: "المواصفات الحالية:", priceEst: "السعر التقديري", btnConsult: "استشارة عبر واتساب",
+                aiTitle: "المساعد الذكي للتصميم", aiWelcome: "مرحباً! أنا مساعدك الشخصي للتصميم. كيف يمكنني مساعدتك اليوم؟", aiPlaceholder: "اسأل عن نصائح التصميم...", aiError: "عذراً، أواجه مشكلة في الاتصال."
+            }
+        };
+
+        let currentLang = 'en';
+
+        const basePrices = { wardrobe: 1800, bed: 1200, dresser: 850, nightstand: 250 };
+
+        const state = {
+            product: 'wardrobe', wood: 'egger', doorStyle: 'centerGlass', 
+            bedSize: 'queen', hbThickness: 15,
+            wardrobeSize: 'master', dresserSize: 'std',
+            softClose: true, smartLed: true
+        };
+
+        const templates = {
+            specs: {
+                title: `<div class="mb-4"><label class="block text-gray-500 mb-1 text-sm font-medium" data-i18n="specTitle">Product Name</label><input type="text" id="ui-title" disabled class="w-full p-2 border border-brand-border rounded bg-gray-50 text-brand-text font-semibold"></div>`,
+                wardrobeSize: `<div><label class="block text-gray-500 mb-1 text-sm font-medium" data-i18n="specDoors">Wardrobe Height</label><select onchange="updateState('wardrobeSize', this.value)" class="w-full p-2 border border-brand-border rounded bg-brand-bg text-sm"><option value="master" ${state.wardrobeSize==='master'?'selected':''} data-i18n="sizeMasterWardrobe">Master Suite (260cm H)</option><option value="youth" ${state.wardrobeSize==='youth'?'selected':''} data-i18n="sizeYouthWardrobe">Youth Room (220cm H)</option></select></div>`,
+                bedSize: `<div><label class="block text-gray-500 mb-1 text-sm font-medium" data-i18n="bedSize">Mattress Dimensions</label><select onchange="updateState('bedSize', this.value)" class="w-full p-2 border border-brand-border rounded bg-brand-bg text-sm">
+                    <option value="twin" ${state.bedSize==='twin'?'selected':''} data-i18n="sizeTwin">Twin (97 x 190 cm)</option>
+                    <option value="twinxl" ${state.bedSize==='twinxl'?'selected':''} data-i18n="sizeTwinxl">Twin XL (97 x 200 cm)</option>
+                    <option value="full" ${state.bedSize==='full'?'selected':''} data-i18n="sizeFull">Full (135 x 190 cm)</option>
+                    <option value="queen" ${state.bedSize==='queen'?'selected':''} data-i18n="sizeQueen">Queen (150 x 200 cm)</option>
+                    <option value="king" ${state.bedSize==='king'?'selected':''} data-i18n="sizeKing">King (193 x 200 cm)</option>
+                    <option value="calking" ${state.bedSize==='calking'?'selected':''} data-i18n="sizeCalking">California King (183 x 213 cm)</option>
+                </select></div>`,
+                hbThickness: `<div class="mt-4"><label class="block text-gray-500 mb-1 text-sm font-medium" data-i18n="specHbThickness">Headboard Thickness (cm)</label><input type="range" min="10" max="30" value="${state.hbThickness}" onchange="updateState('hbThickness', this.value)" class="w-full accent-brand-accent"><div class="text-right text-xs text-gray-500 mt-1">${state.hbThickness} cm</div></div>`,
+                dresserSize: `<div><label class="block text-gray-500 mb-1 text-sm font-medium" data-i18n="specDresserSize">Dresser Size</label><select onchange="updateState('dresserSize', this.value)" class="w-full p-2 border border-brand-border rounded bg-brand-bg text-sm"><option value="std" ${state.dresserSize==='std'?'selected':''} data-i18n="sizeDresserStd">Standard Bureau (200cm)</option><option value="lrg" ${state.dresserSize==='lrg'?'selected':''} data-i18n="sizeDresserLrg">Large Modern (130cm)</option><option value="cmp" ${state.dresserSize==='cmp'?'selected':''} data-i18n="sizeDresserCmp">Compact Wall (120cm)</option></select></div>`,
+            },
+            config: {
+                wood: `<div class="mb-6"><h3 class="text-xs font-semibold text-gray-500 uppercase mb-3" data-i18n="optWood">Base Wood</h3><div class="grid grid-cols-3 gap-3">
+                        <button class="group flex flex-col items-center gap-1" onclick="updateState('wood', 'latte')"><div class="w-full aspect-square rounded shadow-sm bg-[#D4A373] border border-gray-200 swatch-wood ${state.wood==='latte'?'swatch-active':''}"></div><span class="text-[10px] text-center text-gray-600" data-i18n="woodLatte">Latte</span></button>
+                        <button class="group flex flex-col items-center gap-1" onclick="updateState('wood', 'egger')"><div class="w-full aspect-square rounded shadow-sm bg-[#8B7355] border border-gray-200 swatch-wood ${state.wood==='egger'?'swatch-active':''}"></div><span class="text-[10px] text-center text-gray-600" data-i18n="woodEgger">Egger</span></button>
+                        <button class="group flex flex-col items-center gap-1" onclick="updateState('wood', 'walnut')"><div class="w-full aspect-square rounded shadow-sm bg-[#4A3018] border border-gray-200 swatch-wood ${state.wood==='walnut'?'swatch-active':''}"></div><span class="text-[10px] text-center text-gray-600" data-i18n="woodWalnut">Walnut</span></button>
+                      </div></div>`,
+                doorStyle: `<div class="mb-6"><h3 class="text-xs font-semibold text-gray-500 uppercase mb-3" data-i18n="optFace">Door Style</h3><div class="flex flex-col gap-2">
+                            <label class="flex items-center gap-3 p-2 border rounded cursor-pointer ${state.doorStyle==='solid'?'border-brand-accent bg-yellow-50':'border-gray-200'}"><input type="radio" name="dstyle" ${state.doorStyle==='solid'?'checked':''} onchange="updateState('doorStyle', 'solid')"><span class="text-sm" data-i18n="faceSolid">Solid Wood</span></label>
+                            <label class="flex items-center gap-3 p-2 border rounded cursor-pointer ${state.doorStyle==='centerGlass'?'border-brand-accent bg-yellow-50':'border-gray-200'}"><input type="radio" name="dstyle" ${state.doorStyle==='centerGlass'?'checked':''} onchange="updateState('doorStyle', 'centerGlass')"><span class="text-sm" data-i18n="faceCenterGlass">Center Glass Display</span></label>
+                            <label class="flex items-center gap-3 p-2 border rounded cursor-pointer ${state.doorStyle==='allGlass'?'border-brand-accent bg-yellow-50':'border-gray-200'}"><input type="radio" name="dstyle" ${state.doorStyle==='allGlass'?'checked':''} onchange="updateState('doorStyle', 'allGlass')"><span class="text-sm" data-i18n="faceAllGlass">Full Glass Showcase</span></label>
+                        </div></div>`,
+                hardware: `<div class="mb-6 border-t border-gray-200 pt-4"><h3 class="text-xs font-semibold text-gray-500 uppercase mb-3" data-i18n="optMechanics">Hardware Upgrades</h3>
+                            <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" ${state.softClose?'checked':''} onchange="updateState('softClose', this.checked)" class="accent-brand-accent w-4 h-4"><span class="text-sm text-gray-700" data-i18n="mechSoftClose">Premium Soft-Close</span></label>
+                          </div>`,
+                lighting: `<div class="mb-6"><h3 class="text-xs font-semibold text-gray-500 uppercase mb-3" data-i18n="optLighting">Internal Lighting</h3>
+                            <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" ${state.smartLed?'checked':''} onchange="updateState('smartLed', this.checked)" class="accent-brand-accent w-4 h-4"><span class="text-sm text-gray-700" data-i18n="lightSmartLed">Smart LED Sensors</span></label>
+                          </div>`
+            }
+        };
+
+        const productUI = {
+            wardrobe: { specs: ['wardrobeSize'], configs: ['wood', 'doorStyle', 'lighting', 'hardware'] },
+            bed: { specs: ['bedSize', 'hbThickness'], configs: ['wood'] },
+            dresser: { specs: ['dresserSize'], configs: ['wood', 'hardware'] },
+            nightstand: { specs: [], configs: ['wood', 'hardware'] }
+        };
+
+        let scene, camera, renderer, controls;
+        let activeGroup = new THREE.Group();
+        let interactables = []; 
+        let ledLights = [];
+        
+        const materials = {
+            latte: new THREE.MeshStandardMaterial({ color: 0xD4A373, roughness: 0.8 }),
+            egger: new THREE.MeshStandardMaterial({ color: 0x8B7355, roughness: 0.7 }),
+            walnut: new THREE.MeshStandardMaterial({ color: 0x4A3018, roughness: 0.6 }),
+            bronzeGlass: new THREE.MeshPhysicalMaterial({ color: 0x2a1d12, metalness: 0.2, roughness: 0.1, transmission: 0.85, transparent: true, opacity: 1 }),
+            blackMetal: new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.4, metalness: 0.8 }),
+            goldMetal: new THREE.MeshStandardMaterial({ color: 0xD4AF37, roughness: 0.3, metalness: 0.8 }),
+            mattress: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 })
+        };
+
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        function init() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true; controls.dampingFactor = 0.05;
+            controls.maxPolarAngle = Math.PI / 2 + 0.1; 
+            controls.minDistance = 1.5; controls.maxDistance = 10;
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6); scene.add(ambientLight);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            dirLight.position.set(5, 8, 5); dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 1024; dirLight.shadow.mapSize.height = 1024;
+            scene.add(dirLight);
+
+            const floorGeo = new THREE.PlaneGeometry(20, 20);
+            const floorMat = new THREE.ShadowMaterial({ opacity: 0.05 });
+            const floor = new THREE.Mesh(floorGeo, floorMat);
+            floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+            scene.add(floor);
+            scene.add(activeGroup);
+
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+            
+            renderer.domElement.addEventListener('click', onCanvasClick);
+            switchProduct('wardrobe');
+            animate();
+        }
+
+        function onCanvasClick(event) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(mouse, camera);
+            
+            const intersects = raycaster.intersectObjects(interactables);
+            if (intersects.length > 0) {
+                const obj = intersects[0].object;
+                if (obj.userData.isDoor) {
+                    obj.userData.isOpen = !obj.userData.isOpen;
+                }
+            }
+        }
+
+        window.updateState = function(key, value) {
+            state[key] = value;
+            renderUI(); build3D(); updateSummary();
+        };
+
+        window.switchProduct = function(prodKey) {
+            state.product = prodKey;
+            const selector = document.getElementById('item-selector');
+            if (selector) selector.value = prodKey;
+            renderUI(); build3D(); updateSummary();
+            
+            // Adjust camera framing based on object size
+            controls.target.set(0, (prodKey==='wardrobe') ? 1.0 : 0.5, 0);
+            let dist = (prodKey==='wardrobe') ? 4.5 : (prodKey==='bed') ? 5 : 3;
+            camera.position.set(dist, dist*0.8, dist);
+        };
+
+        function renderUI() {
+            const specArea = document.getElementById('dynamic-specs-area');
+            const confArea = document.getElementById('dynamic-config-area');
+            const req = productUI[state.product];
+            
+            specArea.innerHTML = `<h2 class="font-serif text-lg mb-4 uppercase tracking-wider text-brand-text" data-i18n="confSpecs">Specifications</h2>` + templates.specs.title;
+            req.specs.forEach(s => specArea.innerHTML += templates.specs[s]);
+            
+            confArea.innerHTML = `<h2 class="font-serif text-lg uppercase tracking-wider text-brand-text mb-4" data-i18n="confTitle">Configuration</h2>`;
+            req.configs.forEach(c => confArea.innerHTML += templates.config[c]);
+
+            document.getElementById('ui-title').value = dict[currentLang]['item' + state.product.charAt(0).toUpperCase() + state.product.slice(1)].split('. ')[1];
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[currentLang][key]) {
+                    if (el.tagName === 'INPUT' && (el.type === 'text' || el.type === 'search')) {
+                        el.placeholder = dict[currentLang][key];
+                    } else {
+                        el.innerHTML = dict[currentLang][key];
+                    }
+                }
+            });
+        }
+
+        function build3D() {
+            while(activeGroup.children.length > 0) activeGroup.remove(activeGroup.children[0]);
+            interactables = []; ledLights = [];
+            
+            const wMat = materials[state.wood];
+            if (state.product === 'wardrobe') buildAdvancedWardrobe(wMat);
+            else if (state.product === 'bed') buildInteractiveBed(wMat);
+            else if (state.product === 'dresser') buildDynamicDresser(wMat);
+            else buildGenericBox(wMat); // Fallback for nightstand
+        }
+
+        function buildAdvancedWardrobe(wMat) {
+            const h = state.wardrobeSize === 'master' ? 2.6 : 2.2;
+            const w = 2.4; const d = 0.6;
+            const sectionW = w / 3;
+
+            const frame = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wMat);
+            frame.position.set(0, h/2, 0); frame.castShadow = true; frame.receiveShadow = true;
+            activeGroup.add(frame);
+
+            for (let i = 0; i < 3; i++) {
+                const px = -w/2 + sectionW/2 + (i * sectionW);
+                const isCenter = i === 1;
+                let isGlass = state.doorStyle === 'allGlass' || (state.doorStyle === 'centerGlass' && isCenter);
+                
+                if (isGlass) {
+                    // Carve out interior
+                    const interior = new THREE.Mesh(new THREE.BoxGeometry(sectionW - 0.05, h - 0.1, d - 0.05), new THREE.MeshStandardMaterial({color: 0x222222}));
+                    interior.position.set(px, h/2, 0.02); activeGroup.add(interior);
+                    
+                    // Add Shelf & Rod
+                    const shelf = new THREE.Mesh(new THREE.BoxGeometry(sectionW - 0.05, 0.02, d - 0.1), wMat);
+                    shelf.position.set(px, h/2 + 0.3, 0); activeGroup.add(shelf);
+                    
+                    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, sectionW - 0.05), materials.blackMetal);
+                    rod.rotation.z = Math.PI/2; rod.position.set(px, h/2 + 0.2, 0); activeGroup.add(rod);
+
+                    // Add LED Light source
+                    if (state.smartLed) {
+                        const led = new THREE.PointLight(0xffeedd, 0, 2.5);
+                        led.position.set(px, h - 0.2, 0.2);
+                        led.userData = { targetIntensity: 0 };
+                        ledLights.push(led);
+                        activeGroup.add(led);
+                    }
+                }
+
+                // Build Doors
+                [-1, 1].forEach(side => {
+                    const doorW = sectionW / 2;
+                    const pivot = new THREE.Group();
+                    pivot.position.set(px + (doorW * side), h/2, d/2 + 0.01);
+                    
+                    const doorMesh = isGlass ? 
+                        new THREE.Mesh(new THREE.BoxGeometry(doorW - 0.01, h - 0.05, 0.02), materials.bronzeGlass) :
+                        new THREE.Mesh(new THREE.BoxGeometry(doorW - 0.01, h - 0.05, 0.02), wMat);
+                    doorMesh.position.set(-doorW/2 * side, 0, 0);
+                    
+                    if (isGlass) {
+                        const dFrame = new THREE.Mesh(new THREE.BoxGeometry(doorW, h-0.05, 0.025), materials.blackMetal);
+                        dFrame.position.set(-doorW/2 * side, 0, 0);
+                        pivot.add(dFrame); doorMesh.scale.set(0.95, 0.98, 1);
+                    }
+
+                    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.8, 0.02), materials.goldMetal);
+                    handle.position.set((side === 1 ? -doorW + 0.05 : -0.05), 0, 0.02);
+                    
+                    pivot.add(doorMesh); pivot.add(handle);
+                    pivot.userData = { isDoor: true, isOpen: false, targetRot: 0, side: side };
+                    
+                    const hitBox = new THREE.Mesh(new THREE.BoxGeometry(doorW, h, 0.05), new THREE.MeshBasicMaterial({visible:false}));
+                    hitBox.position.set(-doorW/2 * side, 0, 0);
+                    hitBox.userData = pivot.userData;
+                    pivot.add(hitBox);
+                    interactables.push(hitBox);
+
+                    activeGroup.add(pivot);
+                });
+            }
+        }
+
+        function buildInteractiveBed(wMat) {
+            // Map state.bedSize to physical meters
+            const bedDims = {
+                twin: {w: 0.97, l: 1.90}, twinxl: {w: 0.97, l: 2.00},
+                full: {w: 1.35, l: 1.90}, queen: {w: 1.50, l: 2.00},
+                king: {w: 1.93, l: 2.00}, calking: {w: 1.83, l: 2.13}
+            };
+            const dim = bedDims[state.bedSize];
+            const baseH = 0.35;
+            const hbThick = state.hbThickness / 100; // cm to meters
+
+            // Bed Base Frame
+            const base = new THREE.Mesh(new THREE.BoxGeometry(dim.w + 0.1, baseH, dim.l + 0.1), wMat);
+            base.position.set(0, baseH/2, 0); base.castShadow = true; base.receiveShadow = true;
+            activeGroup.add(base);
+
+            // Mattress
+            const mattress = new THREE.Mesh(new THREE.BoxGeometry(dim.w, 0.25, dim.l), materials.mattress);
+            mattress.position.set(0, baseH + 0.125, 0); mattress.castShadow = true;
+            activeGroup.add(mattress);
+
+            // Headboard (Thickness controlled by slider)
+            const headboard = new THREE.Mesh(new THREE.BoxGeometry(dim.w + 0.2, 1.2, hbThick), wMat);
+            headboard.position.set(0, 0.6, -dim.l/2 - hbThick/2); headboard.castShadow = true;
+            activeGroup.add(headboard);
+        }
+
+        function buildDynamicDresser(wMat) {
+            // Map state.dresserSize to physical meters
+            const dDims = { std: {w: 2.0, h: 0.8}, lrg: {w: 1.3, h: 1.2}, cmp: {w: 1.2, h: 0.75} };
+            const dim = dDims[state.dresserSize];
+            const d = 0.5;
+
+            const body = new THREE.Mesh(new THREE.BoxGeometry(dim.w, dim.h, d), wMat);
+            body.position.set(0, dim.h/2 + 0.1, 0); // elevated slightly for legs
+            body.castShadow = true; body.receiveShadow = true;
+            activeGroup.add(body);
+
+            // Legs
+            const legGeo = new THREE.BoxGeometry(0.05, 0.1, 0.05);
+            [-1, 1].forEach(x => {
+                [-1, 1].forEach(z => {
+                    const leg = new THREE.Mesh(legGeo, materials.blackMetal);
+                    leg.position.set((dim.w/2 - 0.05) * x, 0.05, (d/2 - 0.05) * z);
+                    activeGroup.add(leg);
+                });
+            });
+
+            // Decorative Drawer Lines (just lines for visual texture)
+            const drawerMat = new THREE.MeshStandardMaterial({color: 0x111111});
+            for(let i=1; i<3; i++) {
+                const line = new THREE.Mesh(new THREE.BoxGeometry(dim.w - 0.04, 0.01, 0.01), drawerMat);
+                line.position.set(0, dim.h/2 + 0.1 - (dim.h/3)*i, d/2 + 0.005);
+                activeGroup.add(line);
+            }
+        }
+
+        function buildGenericBox(wMat) {
+            // Simple fallback for nightstand
+            const box = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.4), wMat);
+            box.position.set(0, 0.25, 0); box.castShadow = true; activeGroup.add(box);
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('lang-btn-text').innerText = currentLang === 'en' ? 'عربي' : 'EN';
+            renderUI(); updateSummary();
+        }
+
+        function updateSummary() {
+            let price = basePrices[state.product] || 1000;
+            if(state.wood === 'walnut') price += 150;
+            if(state.doorStyle === 'centerGlass') price += 250;
+            if(state.doorStyle === 'allGlass') price += 600;
+            if(state.smartLed && state.product === 'wardrobe') price += 120;
+            
+            document.getElementById('price-text').innerText = price.toLocaleString() + " JOD";
+
+            let details = [];
+            details.push(dict[currentLang]['wood' + state.wood.charAt(0).toUpperCase() + state.wood.slice(1)].replace('<br>',' '));
+            if(state.product === 'wardrobe') details.push(dict[currentLang]['face' + state.doorStyle.charAt(0).toUpperCase() + state.doorStyle.slice(1)]);
+            if(state.product === 'bed') details.push(dict[currentLang]['size' + state.bedSize.charAt(0).toUpperCase() + state.bedSize.slice(1)]);
+            if(state.softClose) details.push(dict[currentLang].mechSoftClose);
+            
+            document.getElementById('summary-text').innerText = details.join(' • ');
+        }
+
+        let aiChatHistory = [];
+        function toggleAIChat() { document.getElementById('ai-chat-panel').classList.toggle('open'); }
+        function handleAIChatEnter(e) { if (e.key === 'Enter') sendAIPrompt(); }
+
+        function appendMessage(text, sender) {
+            const msgsDiv = document.getElementById('ai-chat-messages');
+            const typingInd = document.getElementById('typing-indicator');
+            if(typingInd) typingInd.remove();
+
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `chat-message ${sender === 'user' ? 'chat-user' : 'chat-ai'}`;
+            
+            if(text === 'typing') {
+                msgDiv.id = 'typing-indicator';
+                msgDiv.innerHTML = `<div class="typing-indicator"><span></span><span></span><span></span></div>`;
+            } else {
+                msgDiv.innerText = text;
+            }
+            msgsDiv.appendChild(msgDiv);
+            msgsDiv.scrollTop = msgsDiv.scrollHeight;
+        }
+
+        async function sendAIPrompt() {
+            const inputEl = document.getElementById('ai-chat-input');
+            const userText = inputEl.value.trim();
+            if (!userText) return;
+
+            inputEl.value = ''; appendMessage(userText, 'user'); appendMessage('typing', 'ai');
+
+            const currentItem = document.getElementById('ui-title').value;
+            const currentSpecs = document.getElementById('summary-text').innerText;
+            const langInstruction = currentLang === 'ar' ? 'Respond ONLY in Arabic.' : 'Respond ONLY in English.';
+            
+            const systemPrompt = `You are a high-end luxury interior designer representing 'The Luxury Room'. 
+            The user is configuring: Product: ${currentItem}. Specs: ${currentSpecs}.
+            Provide brief, elegant design advice (1-3 sentences max). ${langInstruction}`;
+
+            aiChatHistory.push({ role: "user", parts: [{ text: userText }] });
+
+            const payload = {
+                contents: aiChatHistory,
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            const apiKey = "AQ.Ab8RN6KJepOtHWpmu5Luy_drWV9c45XuLtGHM7z-GYsoC2ccqg"; // Handled securely by the platform
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            try {
+                const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if(!response.ok) throw new Error("API Error");
+                const result = await response.json();
+                const aiText = result.candidates[0].content.parts[0].text;
+                aiChatHistory.push({ role: "model", parts: [{ text: aiText }] });
+                appendMessage(aiText, 'ai');
+            } catch (error) {
+                console.error(error); appendMessage(dict[currentLang].aiError, 'ai');
+            }
+        }
+
+        function sendToWhatsApp() {
+            const num = "962790000000"; 
+            const prod = document.getElementById('ui-title').value;
+            const det = document.getElementById('summary-text').innerText;
+            const price = document.getElementById('price-text').innerText; 
+
+            let msg = currentLang === 'ar' 
+                ? `مرحباً! أنا مهتم بطلب ${prod}.\n\nالمواصفات المختارة:\n${det}\n\nالسعر التقديري: ${price}`
+                : `Hello! I am interested in ordering the ${prod}.\n\nConfiguration:\n${det}\n\nEstimated Price: ${price}`;
+            window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+
+            let anyDoorOpen = false;
+
+            interactables.forEach((obj) => {
+                if (obj.userData.isDoor) {
+                    const pivot = obj.parent;
+                    pivot.userData.targetRot = pivot.userData.isOpen ? Math.PI / 2 * 0.9 * pivot.userData.side : 0;
+                    let diff = pivot.userData.targetRot - pivot.rotation.y;
+
+                    let speed = 0.1;
+                    if (state.softClose && !pivot.userData.isOpen && Math.abs(diff) < 0.3) speed = 0.02;
+
+                    pivot.rotation.y += diff * speed;
+                    if (pivot.userData.isOpen) anyDoorOpen = true;
+                }
+            });
+
+            ledLights.forEach(led => {
+                led.userData.targetIntensity = anyDoorOpen ? 2.5 : 0;
+                led.intensity += (led.userData.targetIntensity - led.intensity) * 0.1;
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
+git init

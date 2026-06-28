@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collections | The Luxury Room</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Cairo', 'sans-serif'],
+                        serif: ['Playfair Display', 'Amiri', 'serif'],
+                    },
+                    colors: { brand: { bg: '#F6F5F2', text: '#0B1325', accent: '#D4AF37', light: '#FFFFFF', border: '#E5E2DC' } }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { background-color: #F6F5F2; color: #0B1325; overflow-x: hidden; }
+        html { scroll-behavior: smooth; }
+        .filter-btn.active { border-bottom-color: #0B1325; color: #0B1325; }
+        .collection-card { transition: opacity 0.5s ease, transform 0.5s ease; }
+        .collection-card.hide { opacity: 0; transform: scale(0.95); pointer-events: none; position: absolute; }
+        .image-container { overflow: hidden; }
+        .image-container img { transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1); }
+        .collection-card:hover img { transform: scale(1.07); }
+        .card-overlay { background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 100%); opacity: 0.8; transition: opacity 0.4s ease; }
+        .collection-card:hover .card-overlay { opacity: 1; }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-accent selection:text-white">
+
+    <nav id="navbar" class="w-full z-50 transition-all duration-500 py-6 px-8 flex justify-between items-center bg-white/90 backdrop-blur-md shadow-sm fixed top-0">
+        <a href="home.html" class="flex flex-col items-start">
+            <h1 class="font-serif text-2xl font-semibold tracking-widest uppercase">The Luxury Room</h1>
+        </a>
+        <div class="hidden md:flex gap-10 text-sm font-medium tracking-wide uppercase text-brand-text">
+            <a href="home.html" class="hover:text-brand-accent transition duration-300" data-i18n="navHome">Home</a>
+            <a href="collections.html" class="text-brand-accent border-b border-brand-accent pb-1" data-i18n="navCollections">Collections</a>
+            <a href="index.html" class="hover:text-brand-accent transition duration-300" data-i18n="navConfig">Configurator</a>
+        </div>
+        <div class="flex items-center gap-6">
+            <button onclick="toggleLanguage()" class="flex items-center gap-2 text-xs font-bold tracking-widest uppercase hover:text-brand-accent transition border border-brand-text px-3 py-1 rounded">
+                <i class="fa-solid fa-globe"></i> <span id="lang-btn-text">عربي</span>
+            </button>
+            <a href="https://www.instagram.com/theluxuryroomfurniture/" target="_blank" class="hover:text-brand-accent transition text-lg"><i class="fa-brands fa-instagram"></i></a>
+        </div>
+    </nav>
+
+    <header class="pt-40 pb-20 px-6 text-center max-w-4xl mx-auto">
+        <span class="text-xs tracking-[0.3em] text-brand-accent uppercase font-bold mb-4 block" data-i18n="pageSub">Our Portfolio</span>
+        <h1 class="font-serif text-4xl md:text-6xl font-semibold text-brand-text leading-tight mb-6" data-i18n="pageTitle">Curated Collections</h1>
+        <p class="text-gray-600 font-light text-lg mb-10 max-w-2xl mx-auto" data-i18n="pageDesc">
+            Browse our suggested arrangements or use them as a starting point for your own bespoke creations. Every piece is customizable using our premium German and Indonesian materials.
+        </p>
+    </header>
+
+    <section class="px-6 md:px-16 mb-12">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-center gap-6 border-b border-brand-border pb-4">
+            <button class="filter-btn active text-sm uppercase tracking-widest text-gray-400 font-medium pb-2 border-b-2 border-transparent hover:text-brand-text transition" data-filter="all" data-i18n="filterAll">All</button>
+            <button class="filter-btn text-sm uppercase tracking-widest text-gray-400 font-medium pb-2 border-b-2 border-transparent hover:text-brand-text transition" data-filter="master" data-i18n="filterMaster">Master Bedrooms</button>
+            <button class="filter-btn text-sm uppercase tracking-widest text-gray-400 font-medium pb-2 border-b-2 border-transparent hover:text-brand-text transition" data-filter="wardrobe" data-i18n="filterWardrobe">Wardrobes</button>
+            <button class="filter-btn text-sm uppercase tracking-widest text-gray-400 font-medium pb-2 border-b-2 border-transparent hover:text-brand-text transition" data-filter="youth" data-i18n="filterYouth">Youth Spaces</button>
+            <button class="filter-btn text-sm uppercase tracking-widest text-gray-400 font-medium pb-2 border-b-2 border-transparent hover:text-brand-text transition" data-filter="living" data-i18n="filterLiving">Living & Executive</button>
+        </div>
+    </section>
+
+    <section class="px-6 md:px-16 pb-32">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 relative" id="gallery">
+            
+            <!-- Item 1: Master Bedroom -->
+            <div class="collection-card group cursor-pointer" data-category="master">
+                <div class="image-container relative h-[450px] w-full rounded-sm">
+                    <!-- GOOGLE DRIVE IMAGE PLACEHOLDER 1 -->
+                    <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover">
+                    <div class="card-overlay absolute inset-0"></div>
+                    <div class="absolute bottom-6 start-6 end-6 text-white text-start">
+                        <span class="text-[10px] tracking-widest uppercase mb-2 block text-brand-light" data-i18n="filterMaster">Master Bedrooms</span>
+                        <h3 class="font-serif text-2xl mb-1" data-i18n="item1Title">Amman Signature Bed</h3>
+                        <p class="text-sm font-light text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500" data-i18n="item1Desc">Upholstered headboard with floating Walnut base.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 2: Wardrobe -->
+            <div class="collection-card group cursor-pointer" data-category="wardrobe">
+                <div class="image-container relative h-[450px] w-full rounded-sm">
+                    <!-- GOOGLE DRIVE IMAGE PLACEHOLDER 2 -->
+                    <img src="https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover">
+                    <div class="card-overlay absolute inset-0"></div>
+                    <div class="absolute bottom-6 start-6 end-6 text-white text-start">
+                        <span class="text-[10px] tracking-widest uppercase mb-2 block text-brand-light" data-i18n="filterWardrobe">Wardrobes</span>
+                        <h3 class="font-serif text-2xl mb-1" data-i18n="item2Title">Salt Bespoke Walk-In</h3>
+                        <p class="text-sm font-light text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500" data-i18n="item2Desc">Floor-to-ceiling Egger wood with LED lighting.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 3: Living & Executive -->
+            <div class="collection-card group cursor-pointer" data-category="living">
+                <div class="image-container relative h-[450px] w-full rounded-sm">
+                    <!-- GOOGLE DRIVE IMAGE PLACEHOLDER 3 -->
+                    <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover">
+                    <div class="card-overlay absolute inset-0"></div>
+                    <div class="absolute bottom-6 start-6 end-6 text-white text-start">
+                        <span class="text-[10px] tracking-widest uppercase mb-2 block text-brand-light" data-i18n="filterLiving">Living & Executive</span>
+                        <h3 class="font-serif text-2xl mb-1" data-i18n="item3Title">Zarqa Executive Desk</h3>
+                        <p class="text-sm font-light text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500" data-i18n="item3Desc">Spacious executive desk with hidden cable management.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 4: Youth Spaces -->
+            <div class="collection-card group cursor-pointer" data-category="youth">
+                <div class="image-container relative h-[450px] w-full rounded-sm">
+                    <!-- GOOGLE DRIVE IMAGE PLACEHOLDER 4 -->
+                    <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover">
+                    <div class="card-overlay absolute inset-0"></div>
+                    <div class="absolute bottom-6 start-6 end-6 text-white text-start">
+                        <span class="text-[10px] tracking-widest uppercase mb-2 block text-brand-light" data-i18n="filterYouth">Youth Spaces</span>
+                        <h3 class="font-serif text-2xl mb-1" data-i18n="item4Title">Aqaba Youth Suite</h3>
+                        <p class="text-sm font-light text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500" data-i18n="item4Desc">Integrated bed and study desk in Latte wood.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 5: Living & Executive -->
+            <div class="collection-card group cursor-pointer" data-category="living">
+                <div class="image-container relative h-[450px] w-full rounded-sm">
+                    <!-- GOOGLE DRIVE IMAGE PLACEHOLDER 5 -->
+                    <img src="https://images.unsplash.com/photo-1600607686527-6fb886090705?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover">
+                    <div class="card-overlay absolute inset-0"></div>
+                    <div class="absolute bottom-6 start-6 end-6 text-white text-start">
+                        <span class="text-[10px] tracking-widest uppercase mb-2 block text-brand-light" data-i18n="filterLiving">Living & Executive</span>
+                        <h3 class="font-serif text-2xl mb-1" data-i18n="item5Title">Jerash Media Wall</h3>
+                        <p class="text-sm font-light text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500" data-i18n="item5Desc">Minimalist floating TV unit with ambient LED.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 6: Wardrobes -->
+            <div class="collection-card group cursor-pointer" data-category="wardrobe">
+                <div class="image-container relative h-[450px] w-full rounded-sm">
+                    <!-- GOOGLE DRIVE IMAGE PLACEHOLDER 6 -->
+                    <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover">
+                    <div class="card-overlay absolute inset-0"></div>
+                    <div class="absolute bottom-6 start-6 end-6 text-white text-start">
+                        <span class="text-[10px] tracking-widest uppercase mb-2 block text-brand-light" data-i18n="filterWardrobe">Wardrobes</span>
+                        <h3 class="font-serif text-2xl mb-1" data-i18n="item6Title">Irbid Glass Wardrobe</h3>
+                        <p class="text-sm font-light text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500" data-i18n="item6Desc">Tinted glass sliding doors with Egger framing.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 7: Master Bedrooms -->
+            <div class="collection-card group cursor-pointer" data-category="master">
+                <div class="image-container relative h-[450px] w-full rounded-sm">
+                    <img src="https://images.unsplash.com/photo-1617325247661-675ab03407b3?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover">
+                    <div class="card-overlay absolute inset-0"></div>
+                    <div class="absolute bottom-6 start-6 end-6 text-white text-start">
+                        <span class="text-[10px] tracking-widest uppercase mb-2 block text-brand-light" data-i18n="filterMaster">Master Bedrooms</span>
+                        <h3 class="font-serif text-2xl mb-1" data-i18n="item7Title">Dabouq Upholstered Frame</h3>
+                        <p class="text-sm font-light text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500" data-i18n="item7Desc">Deep button-tufted headboard with premium fabrics.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 8: Youth Spaces -->
+            <div class="collection-card group cursor-pointer" data-category="youth">
+                <div class="image-container relative h-[450px] w-full rounded-sm">
+                    <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover">
+                    <div class="card-overlay absolute inset-0"></div>
+                    <div class="absolute bottom-6 start-6 end-6 text-white text-start">
+                        <span class="text-[10px] tracking-widest uppercase mb-2 block text-brand-light" data-i18n="filterYouth">Youth Spaces</span>
+                        <h3 class="font-serif text-2xl mb-1" data-i18n="item8Title">Sweifieh Study Pod</h3>
+                        <p class="text-sm font-light text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500" data-i18n="item8Desc">Ergonomic study setup with floating shelves.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 9: Living & Executive -->
+            <div class="collection-card group cursor-pointer" data-category="living">
+                <div class="image-container relative h-[450px] w-full rounded-sm">
+                    <img src="https://images.unsplash.com/photo-1499933374294-4584851497cc?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover">
+                    <div class="card-overlay absolute inset-0"></div>
+                    <div class="absolute bottom-6 start-6 end-6 text-white text-start">
+                        <span class="text-[10px] tracking-widest uppercase mb-2 block text-brand-light" data-i18n="filterLiving">Living & Executive</span>
+                        <h3 class="font-serif text-2xl mb-1" data-i18n="item9Title">Petra Lounge Console</h3>
+                        <p class="text-sm font-light text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500" data-i18n="item9Desc">Walnut and Champagne Gold entrance console.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 10: Wardrobes -->
+            <div class="collection-card group cursor-pointer" data-category="wardrobe">
+                <div class="image-container relative h-[450px] w-full rounded-sm">
+                    <img src="https://images.unsplash.com/photo-1595526114101-23b5b774d812?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover">
+                    <div class="card-overlay absolute inset-0"></div>
+                    <div class="absolute bottom-6 start-6 end-6 text-white text-start">
+                        <span class="text-[10px] tracking-widest uppercase mb-2 block text-brand-light" data-i18n="filterWardrobe">Wardrobes</span>
+                        <h3 class="font-serif text-2xl mb-1" data-i18n="item10Title">Ajloun Mirrored Closet</h3>
+                        <p class="text-sm font-light text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500" data-i18n="item10Desc">Bronze tinted mirrors extending space beautifully.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 11: Master Bedrooms -->
+            <div class="collection-card group cursor-pointer" data-category="master">
+                <div class="image-container relative h-[450px] w-full rounded-sm">
+                    <img src="https://images.unsplash.com/photo-1554995207-c18c203602cb?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover">
+                    <div class="card-overlay absolute inset-0"></div>
+                    <div class="absolute bottom-6 start-6 end-6 text-white text-start">
+                        <span class="text-[10px] tracking-widest uppercase mb-2 block text-brand-light" data-i18n="filterMaster">Master Bedrooms</span>
+                        <h3 class="font-serif text-2xl mb-1" data-i18n="item11Title">Madaba Floating Bed</h3>
+                        <p class="text-sm font-light text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500" data-i18n="item11Desc">Minimalist structure with hidden support base.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 12: Youth Spaces -->
+            <div class="collection-card group cursor-pointer" data-category="youth">
+                <div class="image-container relative h-[450px] w-full rounded-sm">
+                    <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover">
+                    <div class="card-overlay absolute inset-0"></div>
+                    <div class="absolute bottom-6 start-6 end-6 text-white text-start">
+                        <span class="text-[10px] tracking-widest uppercase mb-2 block text-brand-light" data-i18n="filterYouth">Youth Spaces</span>
+                        <h3 class="font-serif text-2xl mb-1" data-i18n="item12Title">Karak Bunk & Study</h3>
+                        <p class="text-sm font-light text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500" data-i18n="item12Desc">Space-saving intelligence in pure Indonesian Latte.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- TRANSLATION & FILTER SCRIPT -->
+    <script>
+        const dict = {
+            en: {
+                navHome: "Home", navCollections: "Collections", navConfig: "Configurator",
+                pageSub: "Our Portfolio", pageTitle: "Curated Collections",
+                pageDesc: "Browse our suggested arrangements or use them as a starting point for your own bespoke creations. Every piece is customizable using our premium German and Indonesian materials.",
+                filterAll: "All", filterMaster: "Master Bedrooms", filterWardrobe: "Wardrobes", filterYouth: "Youth Spaces", filterLiving: "Living & Executive",
+                item1Title: "Amman Signature Bed", item1Desc: "Upholstered headboard with floating Walnut base.",
+                item2Title: "Salt Bespoke Walk-In", item2Desc: "Floor-to-ceiling Egger wood with LED lighting.",
+                item3Title: "Zarqa Executive Desk", item3Desc: "Spacious executive desk with hidden cable management.",
+                item4Title: "Aqaba Youth Suite", item4Desc: "Integrated bed and study desk in Latte wood.",
+                item5Title: "Jerash Media Wall", item5Desc: "Minimalist floating TV unit with ambient LED.",
+                item6Title: "Irbid Glass Wardrobe", item6Desc: "Tinted glass sliding doors with Egger framing.",
+                item7Title: "Dabouq Upholstered Frame", item7Desc: "Deep button-tufted headboard with premium fabrics.",
+                item8Title: "Sweifieh Study Pod", item8Desc: "Ergonomic study setup with floating shelves.",
+                item9Title: "Petra Lounge Console", item9Desc: "Walnut and Champagne Gold entrance console.",
+                item10Title: "Ajloun Mirrored Closet", item10Desc: "Bronze tinted mirrors extending space beautifully.",
+                item11Title: "Madaba Floating Bed", item11Desc: "Minimalist structure with hidden support base.",
+                item12Title: "Karak Bunk & Study", item12Desc: "Space-saving intelligence in pure Indonesian Latte."
+            },
+            ar: {
+                navHome: "الرئيسية", navCollections: "التشكيلات", navConfig: "صمم غرفتك",
+                pageSub: "معرض أعمالنا", pageTitle: "التشكيلات المختارة",
+                pageDesc: "تصفح تصميماتنا المقترحة أو استخدمها كنقطة انطلاق لإبداعاتك الخاصة. كل قطعة قابلة للتخصيص باستخدام خاماتنا الألمانية (إيجر) والإندونيسية (لاتيه) الفاخرة.",
+                filterAll: "الكل", filterMaster: "غرف نوم ماستر", filterWardrobe: "خزائن ملابس", filterYouth: "مساحات شبابية", filterLiving: "غرف معيشة ومكاتب",
+                item1Title: "سرير عمّان الفاخر", item1Desc: "رأسية منجدة مع قاعدة خشب جوز عائمة.",
+                item2Title: "خزانة السلط المفتوحة", item2Desc: "خشب إيجر ممتد للسقف مع إضاءة LED مدمجة.",
+                item3Title: "مكتب الزرقاء التنفيذي", item3Desc: "مكتب تنفيذي واسع مع نظام مخفي لإدارة الكابلات.",
+                item4Title: "جناح العقبة الشبابي", item4Desc: "سرير مدمج مع مكتب دراسي من خشب اللاتيه.",
+                item5Title: "وحدة تلفاز جرش", item5Desc: "وحدة تلفاز عائمة بتصميم بسيط مع إضاءة محيطية.",
+                item6Title: "خزانة إربد الزجاجية", item6Desc: "أبواب سحب من الزجاج الملون مع إطارات خشب إيجر.",
+                item7Title: "سرير دابوق المنجد", item7Desc: "رأسية منجدة بعمق مع أقمشة فاخرة.",
+                item8Title: "مكتبة الصويفية للدراسة", item8Desc: "إعداد دراسي مريح مع أرفف عائمة.",
+                item9Title: "كونسول البتراء", item9Desc: "كونسول مدخل من خشب الجوز والذهب الشامباني.",
+                item10Title: "خزانة عجلون بالمرايا", item10Desc: "مرايا بلون برونزي تزيد من اتساع المكان.",
+                item11Title: "سرير مأدبا العائم", item11Desc: "تصميم بسيط مع قاعدة دعم مخفية.",
+                item12Title: "غرفة الكرك الشبابية", item12Desc: "استغلال ذكي للمساحات بخشب اللاتيه الإندونيسي النقي."
+            }
+        };
+
+        let currentLang = 'en';
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('lang-btn-text').innerText = currentLang === 'en' ? 'عربي' : 'EN';
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[currentLang][key]) el.innerHTML = dict[currentLang][key];
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const galleryItems = document.querySelectorAll('.collection-card');
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active', 'border-brand-text', 'text-brand-text'));
+                    filterBtns.forEach(b => b.classList.add('border-transparent', 'text-gray-400'));
+                    btn.classList.remove('border-transparent', 'text-gray-400');
+                    btn.classList.add('active', 'border-brand-text', 'text-brand-text');
+
+                    const filterValue = btn.getAttribute('data-filter');
+                    galleryItems.forEach(item => {
+                        if (filterValue === 'all' || item.getAttribute('data-category') === filterValue) {
+                            item.style.display = 'block';
+                            setTimeout(() => { item.classList.remove('hide'); item.style.position = 'relative'; }, 50);
+                        } else {
+                            item.classList.add('hide');
+                            setTimeout(() => { if (item.classList.contains('hide')) { item.style.display = 'none'; item.style.position = 'absolute'; } }, 500);
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

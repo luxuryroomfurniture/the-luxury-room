@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Luxury Room | Custom Furniture Jordan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Cairo', 'sans-serif'],
+                        serif: ['Playfair Display', 'Amiri', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            bg: '#F6F5F2',
+                            text: '#0B1325',
+                            accent: '#D4AF37',
+                            light: '#FFFFFF',
+                            border: '#E5E2DC'
+                        }
+                    },
+                    transitionTimingFunction: {
+                        'lux': 'cubic-bezier(0.65, 0, 0.35, 1)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: transparent;
+            color: #0B1325;
+            overflow-x: hidden;
+        }
+        html { scroll-behavior: smooth; }
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1; pointer-events: none;
+        }
+        .glass-panel {
+            background: rgba(246, 245, 242, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .fade-in-section {
+            opacity: 0; transform: translateY(40px);
+            transition: opacity 1s cubic-bezier(0.65, 0, 0.35, 1), transform 1s cubic-bezier(0.65, 0, 0.35, 1);
+            will-change: opacity, visibility;
+        }
+        .fade-in-section.is-visible {
+            opacity: 1; transform: none;
+        }
+        .image-container img {
+            transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+        .image-container:hover img {
+            transform: scale(1.05);
+        }
+        @keyframes subtlePan1 {
+            0% { transform: scale(1.0) translate(0%, 0%); }
+            50% { transform: scale(1.15) translate(-1.5%, 1.5%); }
+            100% { transform: scale(1.0) translate(0%, 0%); }
+        }
+        @keyframes subtlePan2 {
+            0% { transform: scale(1.15) translate(-1.5%, -1%); }
+            50% { transform: scale(1.0) translate(1%, 1.5%); }
+            100% { transform: scale(1.15) translate(-1.5%, -1%); }
+        }
+        @keyframes subtlePan3 {
+            0% { transform: scale(1.05) translate(1%, 1%); }
+            50% { transform: scale(1.15) translate(-1%, -1%); }
+            100% { transform: scale(1.05) translate(1%, 1%); }
+        }
+        .bg-moving-1 { animation: subtlePan1 20s ease-in-out infinite; will-change: transform; }
+        .bg-moving-2 { animation: subtlePan2 25s ease-in-out infinite; will-change: transform; }
+        .bg-moving-3 { animation: subtlePan3 22s ease-in-out infinite; will-change: transform; }
+        .parallax-bg, .parallax-content { will-change: transform; }
+        html[dir="rtl"] .dir-flip { transform: scaleX(-1); }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-accent selection:text-white">
+
+    <canvas id="bg-canvas"></canvas>
+
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-500 py-6 px-8 flex justify-between items-center">
+        <a href="home.html" class="flex flex-col items-start">
+            <h1 class="font-serif text-2xl font-semibold tracking-widest uppercase">The Luxury Room</h1>
+        </a>
+        <div class="hidden md:flex gap-10 text-sm font-medium tracking-wide uppercase text-brand-text">
+            <a href="home.html" class="text-brand-accent border-b border-brand-accent pb-1" data-i18n="navHome">Home</a>
+            <a href="collections.html" class="hover:text-brand-accent transition duration-300" data-i18n="navCollections">Collections</a>
+            <a href="index.html" class="hover:text-brand-accent transition duration-300" data-i18n="navConfig">Configurator</a>
+            <a href="#about" class="hover:text-brand-accent transition duration-300" data-i18n="navStory">Our Story</a>
+        </div>
+        <div class="flex items-center gap-6">
+            <button onclick="toggleLanguage()" class="flex items-center gap-2 text-xs font-bold tracking-widest uppercase hover:text-brand-accent transition border border-brand-text px-3 py-1 rounded">
+                <i class="fa-solid fa-globe"></i> <span id="lang-btn-text">عربي</span>
+            </button>
+            <a href="https://www.instagram.com/theluxuryroomfurniture/" target="_blank" class="hover:text-brand-accent transition text-lg"><i class="fa-brands fa-instagram"></i></a>
+            <a href="https://www.facebook.com/theluxuryroom.jo" target="_blank" class="hover:text-brand-accent transition text-lg"><i class="fa-brands fa-facebook-f"></i></a>
+        </div>
+    </nav>
+
+    <header class="h-screen w-full flex flex-col items-center justify-center relative px-4 text-center">
+        <div class="fade-in-section is-visible max-w-4xl glass-panel p-12 rounded-2xl shadow-2xl">
+            <span class="text-xs tracking-[0.3em] text-brand-accent uppercase font-bold mb-4 block" data-i18n="heroSubtitle">Bespoke Jordanian Craftsmanship</span>
+            <h2 class="font-serif text-5xl md:text-7xl font-semibold text-brand-text leading-tight mb-6" data-i18n="heroTitle">
+                Where Elegance <br> Meets Engineering.
+            </h2>
+            <p class="text-gray-600 font-light text-lg md:text-xl max-w-2xl mx-auto mb-10" data-i18n="heroDesc">
+                Custom-tailored master bedrooms, premium wardrobes, and elite youth spaces crafted with German Egger and Indonesian Latte materials.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+                <a href="collections.html" class="bg-brand-text text-white px-8 py-4 rounded uppercase tracking-widest text-xs font-semibold hover:bg-black transition-colors duration-300 shadow-xl" data-i18n="btnExplore">
+                    Explore Collections
+                </a>
+                <a href="index.html" class="bg-transparent border border-brand-text text-brand-text px-8 py-4 rounded uppercase tracking-widest text-xs font-semibold hover:bg-brand-text hover:text-white transition-all duration-300" data-i18n="btnConfig">
+                    Try Configurator
+                </a>
+            </div>
+        </div>
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce flex flex-col items-center opacity-60">
+            <span class="text-[10px] uppercase tracking-widest mb-2 font-medium" data-i18n="scrollText">Scroll</span>
+            <div class="w-[1px] h-12 bg-brand-text"></div>
+        </div>
+    </header>
+
+    <div class="w-full h-[35vh] md:h-[45vh] pointer-events-none relative z-0"></div>
+
+    <section id="collections" class="pt-24 pb-32 px-6 md:px-16 bg-brand-bg relative z-10 mt-10">
+        <div class="absolute top-0 left-0 w-full h-48 bg-gradient-to-b from-transparent to-brand-bg -translate-y-full pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-20 fade-in-section">
+                <h3 class="font-serif text-4xl mb-4" data-i18n="collTitle">Curated Collections</h3>
+                <div class="w-16 h-[1px] bg-brand-accent mx-auto"></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <a href="collections.html" class="group cursor-pointer fade-in-section block">
+                    <div class="overflow-hidden relative h-[500px] mb-6 image-container">
+                        <img src="https://images.unsplash.com/photo-1505693314120-0d443867891c?q=80&w=1000&auto=format&fit=crop" alt="Master Bedrooms" class="w-full h-full object-cover transform group-hover:scale-105 transition duration-700 ease-lux">
+                        <div class="absolute inset-0 bg-black/10 group-hover:bg-transparent transition duration-500"></div>
+                    </div>
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <span class="text-xs text-brand-accent tracking-widest uppercase block mb-1" data-i18n="collMasterSub">Custom Made</span>
+                            <h4 class="font-serif text-2xl" data-i18n="collMasterTitle">Master Bedrooms</h4>
+                        </div>
+                        <i class="fa-solid fa-arrow-right text-gray-400 group-hover:text-brand-text dir-flip transition-all duration-300"></i>
+                    </div>
+                </a>
+                <a href="collections.html" class="group cursor-pointer fade-in-section delay-100 block">
+                    <div class="overflow-hidden relative h-[500px] mb-6 image-container">
+                        <img src="https://images.unsplash.com/photo-1595526114101-23b5b774d812?q=80&w=1000&auto=format&fit=crop" alt="Premium Wardrobes" class="w-full h-full object-cover transform group-hover:scale-105 transition duration-700 ease-lux">
+                        <div class="absolute inset-0 bg-black/10 group-hover:bg-transparent transition duration-500"></div>
+                    </div>
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <span class="text-xs text-brand-accent tracking-widest uppercase block mb-1" data-i18n="collWardrobeSub">Fitted Solutions</span>
+                            <h4 class="font-serif text-2xl" data-i18n="collWardrobeTitle">Premium Wardrobes</h4>
+                        </div>
+                        <i class="fa-solid fa-arrow-right text-gray-400 group-hover:text-brand-text dir-flip transition-all duration-300"></i>
+                    </div>
+                </a>
+                <a href="collections.html" class="group cursor-pointer fade-in-section delay-200 block">
+                    <div class="overflow-hidden relative h-[500px] mb-6 image-container">
+                        <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?q=80&w=1000&auto=format&fit=crop" alt="Youth Rooms" class="w-full h-full object-cover transform group-hover:scale-105 transition duration-700 ease-lux">
+                        <div class="absolute inset-0 bg-black/10 group-hover:bg-transparent transition duration-500"></div>
+                    </div>
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <span class="text-xs text-brand-accent tracking-widest uppercase block mb-1" data-i18n="collYouthSub">Study & Sleep</span>
+                            <h4 class="font-serif text-2xl" data-i18n="collYouthTitle">Youth Rooms</h4>
+                        </div>
+                        <i class="fa-solid fa-arrow-right text-gray-400 group-hover:text-brand-text dir-flip transition-all duration-300"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="w-full relative z-20 flex flex-col bg-black overflow-hidden" id="social-sequence">
+        <a href="https://www.instagram.com/theluxuryroomfurniture/" target="_blank" class="relative w-full h-[60vh] md:h-[70vh] flex items-center justify-center overflow-hidden group block border-b border-white/10">
+            <div class="absolute inset-[-20%] w-[140%] h-[140%] parallax-bg" data-speed="0.2">
+                <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1618220179428-22790b461013?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center bg-moving-1"></div>
+            </div>
+            <div class="absolute inset-0 bg-[#2A2723]/60 group-hover:bg-[#2A2723]/40 transition-colors duration-700"></div>
+            <div class="relative z-10 text-center parallax-content flex flex-col items-center" data-speed="-0.15">
+                <div class="w-20 h-20 md:w-24 md:h-24 rounded-full border border-white/20 flex items-center justify-center backdrop-blur-md bg-white/5 group-hover:bg-white/20 group-hover:scale-110 transition-all duration-700 mb-6 shadow-[0_0_30px_rgba(255,255,255,0.1)]">
+                    <i class="fa-brands fa-instagram text-3xl md:text-5xl text-white"></i>
+                </div>
+                <h3 class="font-serif text-4xl md:text-6xl text-white tracking-widest uppercase mb-4 drop-shadow-lg" data-i18n="socialInstaTitle">Instagram</h3>
+                <div class="w-0 group-hover:w-24 h-[1px] bg-brand-accent mx-auto transition-all duration-700 ease-out mb-4"></div>
+                <p class="text-brand-light tracking-[0.4em] uppercase text-[10px] md:text-xs font-light drop-shadow-md" data-i18n="socialInstaDesc">Follow our latest projects</p>
+            </div>
+        </a>
+        <a href="https://www.facebook.com/theluxuryroom.jo" target="_blank" class="relative w-full h-[60vh] md:h-[70vh] flex items-center justify-center overflow-hidden group block border-b border-white/10">
+            <div class="absolute inset-[-20%] w-[140%] h-[140%] parallax-bg" data-speed="0.2">
+                <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center bg-moving-2"></div>
+            </div>
+            <div class="absolute inset-0 bg-brand-accent/50 group-hover:bg-brand-accent/30 transition-colors duration-700 mix-blend-multiply"></div>
+            <div class="relative z-10 text-center parallax-content flex flex-col items-center" data-speed="-0.15">
+                <div class="w-20 h-20 md:w-24 md:h-24 rounded-full border border-white/20 flex items-center justify-center backdrop-blur-md bg-white/5 group-hover:bg-white/20 group-hover:scale-110 transition-all duration-700 mb-6 shadow-[0_0_30px_rgba(255,255,255,0.1)]">
+                    <i class="fa-brands fa-facebook-f text-3xl md:text-5xl text-white"></i>
+                </div>
+                <h3 class="font-serif text-4xl md:text-6xl text-white tracking-widest uppercase mb-4 drop-shadow-lg" data-i18n="socialFbTitle">Facebook</h3>
+                <div class="w-0 group-hover:w-24 h-[1px] bg-white mx-auto transition-all duration-700 ease-out mb-4"></div>
+                <p class="text-white tracking-[0.4em] uppercase text-[10px] md:text-xs font-light drop-shadow-md" data-i18n="socialFbDesc">Join our community</p>
+            </div>
+        </a>
+        <a href="https://wa.me/962790000000" target="_blank" class="relative w-full h-[60vh] md:h-[70vh] flex items-center justify-center overflow-hidden group block">
+            <div class="absolute inset-[-20%] w-[140%] h-[140%] parallax-bg" data-speed="0.2">
+                <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center bg-moving-3"></div>
+            </div>
+            <div class="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors duration-700"></div>
+            <div class="relative z-10 text-center parallax-content flex flex-col items-center" data-speed="-0.15">
+                <div class="w-20 h-20 md:w-24 md:h-24 rounded-full border border-[#25D366]/30 flex items-center justify-center backdrop-blur-md bg-white/5 group-hover:bg-[#25D366]/20 group-hover:scale-110 transition-all duration-700 mb-6 shadow-[0_0_30px_rgba(37,211,102,0.2)]">
+                    <i class="fa-brands fa-whatsapp text-3xl md:text-5xl text-white"></i>
+                </div>
+                <h3 class="font-serif text-4xl md:text-6xl text-white tracking-widest uppercase mb-4 drop-shadow-lg" data-i18n="socialWaTitle">WhatsApp</h3>
+                <div class="w-0 group-hover:w-24 h-[1px] bg-[#25D366] mx-auto transition-all duration-700 ease-out mb-4"></div>
+                <p class="text-white tracking-[0.4em] uppercase text-[10px] md:text-xs font-light drop-shadow-md" data-i18n="socialWaDesc">Direct consultation</p>
+            </div>
+            <div class="absolute bottom-0 left-0 w-full h-48 bg-gradient-to-t from-[#0B1325] to-transparent pointer-events-none"></div>
+        </a>
+    </section>
+
+    <section class="py-32 px-6 md:px-16 bg-[#0B1325] text-brand-bg relative overflow-hidden z-10">
+        <div class="absolute top-0 right-0 w-1/2 h-full opacity-10 pointer-events-none" style="background-image: radial-gradient(circle at right, #D4AF37 1px, transparent 1px); background-size: 30px 30px;"></div>
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-16">
+            <div class="md:w-1/2 fade-in-section">
+                <span class="text-brand-accent tracking-[0.2em] uppercase text-xs font-bold mb-4 block" data-i18n="expSubtitle">Interactive Experience</span>
+                <h3 class="font-serif text-4xl md:text-5xl mb-6 leading-tight" data-i18n="expTitle">Try Before You Buy.</h3>
+                <p class="text-gray-400 font-light text-lg mb-8 leading-relaxed" data-i18n="expDesc">
+                    Don't leave your dream room to imagination. Use our exclusive 3D Custom Configurator to visualize your furniture. Swap wood types, change drawer finishes, and select handle hardware in real-time before placing your order.
+                </p>
+                <a href="index.html" class="inline-flex items-center gap-4 bg-brand-bg text-brand-text px-8 py-4 rounded uppercase tracking-widest text-xs font-bold hover:bg-brand-accent hover:text-white transition-all duration-300">
+                    <span data-i18n="expBtn">Open Configurator</span> <i class="fa-solid fa-cube"></i>
+                </a>
+            </div>
+            <div class="md:w-1/2 w-full fade-in-section delay-200">
+                <div class="bg-white/5 p-4 rounded-xl border border-white/10 shadow-2xl relative">
+                    <img src="https://images.unsplash.com/photo-1597218868981-1b68e15f0065?q=80&w=1000&auto=format&fit=crop" alt="Configurator Preview" class="w-full h-auto rounded opacity-80 mix-blend-luminosity">
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <a href="index.html" class="w-20 h-20 bg-brand-accent/90 rounded-full flex items-center justify-center text-white text-2xl shadow-[0_0_30px_rgba(140,122,107,0.5)] cursor-pointer hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-cube"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="w-full h-48 bg-gradient-to-b from-[#0B1325] to-[#F6F5F2] relative z-10 -mt-1 pointer-events-none"></div>
+
+    <section id="blog" class="pt-12 pb-32 px-6 md:px-16 bg-brand-bg relative z-10">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-20 fade-in-section">
+                <span class="text-brand-accent tracking-[0.2em] uppercase text-xs font-bold mb-4 block" data-i18n="blogSub">Expert Insights</span>
+                <h3 class="font-serif text-4xl mb-4" data-i18n="blogTitle">The Furniture Guide</h3>
+                <div class="w-16 h-[1px] bg-brand-accent mx-auto"></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div class="group fade-in-section cursor-pointer">
+                    <div class="overflow-hidden rounded-lg mb-6 h-64 image-container">
+                        <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=800&auto=format&fit=crop" alt="Wood types" class="w-full h-full object-cover transform group-hover:scale-105 transition duration-700 ease-lux">
+                    </div>
+                    <span class="text-[10px] text-gray-400 uppercase tracking-widest mb-3 block" data-i18n="blog1Date">June 12, 2026</span>
+                    <h4 class="font-serif text-xl mb-3 group-hover:text-brand-accent transition duration-300" data-i18n="blog1Title">Latte vs. Egger Wood</h4>
+                    <p class="text-sm text-gray-500 font-light leading-relaxed mb-4" data-i18n="blog1Desc">Discover the differences between our premium Indonesian and German materials to make the perfect choice.</p>
+                    <span class="text-xs font-bold uppercase tracking-widest text-brand-text border-b border-brand-text pb-1 group-hover:text-brand-accent group-hover:border-brand-accent transition duration-300" data-i18n="blogReadMore">Read Article</span>
+                </div>
+                <div class="group fade-in-section delay-100 cursor-pointer">
+                    <div class="overflow-hidden rounded-lg mb-6 h-64 image-container">
+                        <img src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?q=80&w=800&auto=format&fit=crop" alt="Master Bedroom" class="w-full h-full object-cover transform group-hover:scale-105 transition duration-700 ease-lux">
+                    </div>
+                    <span class="text-[10px] text-gray-400 uppercase tracking-widest mb-3 block" data-i18n="blog2Date">June 5, 2026</span>
+                    <h4 class="font-serif text-xl mb-3 group-hover:text-brand-accent transition duration-300" data-i18n="blog2Title">Anatomy of a Master Bedroom</h4>
+                    <p class="text-sm text-gray-500 font-light leading-relaxed mb-4" data-i18n="blog2Desc">How to arrange your space using a custom upholstered bed as the luxurious anchor of your room.</p>
+                    <span class="text-xs font-bold uppercase tracking-widest text-brand-text border-b border-brand-text pb-1 group-hover:text-brand-accent group-hover:border-brand-accent transition duration-300" data-i18n="blogReadMore">Read Article</span>
+                </div>
+                <div class="group fade-in-section delay-200 cursor-pointer">
+                    <div class="overflow-hidden rounded-lg mb-6 h-64 image-container">
+                        <img src="https://images.unsplash.com/photo-1558211583-02be3a54b383?q=80&w=800&auto=format&fit=crop" alt="Wardrobe Storage" class="w-full h-full object-cover transform group-hover:scale-105 transition duration-700 ease-lux">
+                    </div>
+                    <span class="text-[10px] text-gray-400 uppercase tracking-widest mb-3 block" data-i18n="blog3Date">May 28, 2026</span>
+                    <h4 class="font-serif text-xl mb-3 group-hover:text-brand-accent transition duration-300" data-i18n="blog3Title">Maximizing Storage</h4>
+                    <p class="text-sm text-gray-500 font-light leading-relaxed mb-4" data-i18n="blog3Desc">Why custom drawer measurements and fitted wardrobes beat standard store-bought furniture every time.</p>
+                    <span class="text-xs font-bold uppercase tracking-widest text-brand-text border-b border-brand-text pb-1 group-hover:text-brand-accent group-hover:border-brand-accent transition duration-300" data-i18n="blogReadMore">Read Article</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="about" class="bg-brand-bg border-t border-brand-border py-20 px-6 md:px-16 z-10 relative">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 fade-in-section">
+            <div class="col-span-1 md:col-span-2">
+                <h2 class="font-serif text-2xl font-semibold tracking-widest uppercase mb-6">The Luxury Room</h2>
+                <p class="text-gray-500 font-light text-sm max-w-sm mb-8 leading-relaxed" data-i18n="footDesc">
+                    Based in Salt, Jordan, we specialize in high-end, custom-made furniture blending traditional craftsmanship with modern European materials.
+                </p>
+                <div class="flex gap-4">
+                    <a href="https://www.facebook.com/theluxuryroom.jo" target="_blank" class="w-10 h-10 rounded border border-gray-300 flex items-center justify-center text-gray-600 hover:bg-brand-text hover:text-white transition">
+                        <i class="fa-brands fa-facebook-f"></i>
+                    </a>
+                    <a href="https://www.instagram.com/theluxuryroomfurniture/" target="_blank" class="w-10 h-10 rounded border border-gray-300 flex items-center justify-center text-gray-600 hover:bg-brand-text hover:text-white transition">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                </div>
+            </div>
+            <div>
+                <h4 class="font-serif text-lg mb-6" data-i18n="footLinks">Quick Links</h4>
+                <ul class="space-y-3 text-sm text-gray-500">
+                    <li><a href="home.html" class="hover:text-brand-text transition" data-i18n="navHome">Home</a></li>
+                    <li><a href="collections.html" class="hover:text-brand-text transition" data-i18n="navCollections">Collections</a></li>
+                    <li><a href="index.html" class="hover:text-brand-text transition" data-i18n="navConfig">3D Configurator</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-serif text-lg mb-6" data-i18n="footVisit">Visit Us</h4>
+                <ul class="space-y-3 text-sm text-gray-500">
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-location-dot mt-1 text-brand-accent"></i>
+                        <span data-i18n="footAddress">Salt Showroom,<br>Al Balqa, Jordan</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <i class="fa-solid fa-phone text-brand-accent"></i>
+                        <a href="https://wa.me/962790000000" class="hover:text-brand-text transition" data-i18n="footPhone">Contact us on WhatsApp</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-16 pt-8 border-t border-gray-200 text-center text-xs text-gray-400" data-i18n="footRights">
+            &copy; 2026 The Luxury Room. All rights reserved. Designed for Elegance.
+        </div>
+    </footer>
+
+    <script>
+        const dict = {
+            en: {
+                navHome: "Home", navCollections: "Collections", navConfig: "Configurator", navStory: "Our Story",
+                heroSubtitle: "Bespoke Jordanian Craftsmanship",
+                heroTitle: "Where Elegance <br> Meets Engineering.",
+                heroDesc: "Custom-tailored master bedrooms, premium wardrobes, and elite youth spaces crafted with German Egger and Indonesian Latte materials.",
+                btnExplore: "Explore Collections", btnConfig: "Try Configurator", scrollText: "Scroll",
+                collTitle: "Curated Collections", collMasterSub: "Custom Made", collMasterTitle: "Master Bedrooms",
+                collWardrobeSub: "Fitted Solutions", collWardrobeTitle: "Premium Wardrobes", collYouthSub: "Study & Sleep", collYouthTitle: "Youth Rooms",
+                expSubtitle: "Interactive Experience", expTitle: "Try Before You Buy.",
+                expDesc: "Don't leave your dream room to imagination. Use our exclusive 3D Custom Configurator to visualize your furniture. Swap wood types, change drawer finishes, and select handle hardware in real-time before placing your order.",
+                expBtn: "Open Configurator",
+                socialInstaTitle: "Instagram", socialInstaDesc: "Follow our latest projects",
+                socialFbTitle: "Facebook", socialFbDesc: "Join our community",
+                socialWaTitle: "WhatsApp", socialWaDesc: "Direct consultation",
+                blogTitle: "The Furniture Guide", blogSub: "Expert Insights",
+                blog1Title: "Latte vs. Egger Wood", blog1Desc: "Discover the differences between our premium Indonesian and German materials to make the perfect choice.", blog1Date: "June 12, 2026",
+                blog2Title: "Anatomy of a Master Bedroom", blog2Desc: "How to arrange your space using a custom upholstered bed as the luxurious anchor of your room.", blog2Date: "June 5, 2026",
+                blog3Title: "Maximizing Storage", blog3Desc: "Why custom drawer measurements and fitted wardrobes beat standard store-bought furniture every time.", blog3Date: "May 28, 2026",
+                blogReadMore: "Read Article",
+                footDesc: "Based in Salt, Jordan, we specialize in high-end, custom-made furniture blending traditional craftsmanship with modern European materials.",
+                footLinks: "Quick Links", footVisit: "Visit Us", footAddress: "Salt Showroom,<br>Al Balqa, Jordan", footPhone: "Contact us on WhatsApp", footRights: "&copy; 2026 The Luxury Room. All rights reserved."
+            },
+            ar: {
+                navHome: "الرئيسية", navCollections: "التشكيلات", navConfig: "أداة التصميم ثلاثية الأبعاد", navStory: "قصتنا",
+                heroSubtitle: "حرفية أردنية مصممة خصيصاً لك",
+                heroTitle: "حيث تلتقي الأناقة <br> مع دقة الهندسة",
+                heroDesc: "غرف نوم ماستر مخصصة، خزائن فاخرة، ومساحات شبابية راقية مصنوعة من أجود أخشاب إيجر الألمانية واللاتيه الإندونيسي.",
+                btnExplore: "اكتشف تشكيلاتنا", btnConfig: "جرب أداة التصميم", scrollText: "مرر للأسفل",
+                collTitle: "تشكيلاتنا المختارة", collMasterSub: "تفصيل حسب الطلب", collMasterTitle: "غرف نوم ماستر",
+                collWardrobeSub: "حلول تخزين ذكية", collWardrobeTitle: "خزائن ملابس فاخرة", collYouthSub: "للدراسة والنوم", collYouthTitle: "غرف الشباب",
+                expSubtitle: "تجربة تفاعلية", expTitle: "صمم قبل الشراء.",
+                expDesc: "لا تترك غرفة أحلامك لمجرد الخيال. استخدم أداة التصميم ثلاثية الأبعاد الحصرية لدينا لتصور أثاثك. قم بتغيير نوع الخشب والتشطيبات والمقابض في الوقت الفعلي قبل تأكيد طلبك.",
+                expBtn: "افتح أداة التصميم",
+                socialInstaTitle: "إنستغرام", socialInstaDesc: "تابع أحدث مشاريعنا",
+                socialFbTitle: "فيسبوك", socialFbDesc: "انضم لمجتمعنا",
+                socialWaTitle: "واتساب", socialWaDesc: "استشارة مباشرة",
+                blogTitle: "دليل الأثاث", blogSub: "رؤى الخبراء",
+                blog1Title: "خشب اللاتيه مقابل إيجر", blog1Desc: "اكتشف الفروق بين خاماتنا الإندونيسية والألمانية الفاخرة لاتخاذ القرار المثالي لغرفتك.", blog1Date: "١٢ يونيو ٢٠٢٦",
+                blog2Title: "تشريح غرفة النوم الماستر", blog2Desc: "كيفية ترتيب مساحتك باستخدام سرير منجد مصمم خصيصاً ليكون النقطة المحورية الفاخرة في غرفتك.", blog2Date: "٥ يونيو ٢٠٢٦",
+                blog3Title: "تحقيق أقصى استفادة من التخزين", blog3Desc: "لماذا تتفوق الخزائن المصممة خصيصاً والمقاسات الدقيقة على الأثاث الجاهز في كل مرة.", blog3Date: "٢٨ مايو ٢٠٢٦",
+                blogReadMore: "اقرأ المقال",
+                footDesc: "يقع مقرنا في السلط، الأردن. ونتخصص في الأثاث الفاخر المصنوع خصيصاً ليدمج بين الحرفية التقليدية والمواد الأوروبية الحديثة.",
+                footLinks: "روابط سريعة", footVisit: "تفضل بزيارتنا", footAddress: "معرض السلط،<br>البلقاء، الأردن", footPhone: "تواصل معنا عبر واتساب", footRights: "&copy; 2026 The Luxury Room. جميع الحقوق محفوظة."
+            }
+        };
+
+        let currentLang = 'en';
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('lang-btn-text').innerText = currentLang === 'en' ? 'عربي' : 'EN';
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[currentLang][key]) el.innerHTML = dict[currentLang][key];
+            });
+        }
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('bg-white/90', 'backdrop-blur-md', 'shadow-sm');
+                nav.classList.remove('py-6'); nav.classList.add('py-4');
+            } else {
+                nav.classList.remove('bg-white/90', 'backdrop-blur-md', 'shadow-sm');
+                nav.classList.add('py-6'); nav.classList.remove('py-4');
+            }
+        });
+        const fadeElements = document.querySelectorAll('.fade-in-section');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('is-visible'); });
+        }, { threshold: 0.1 });
+        fadeElements.forEach(el => observer.observe(el));
+
+        const parallaxBgs = document.querySelectorAll('.parallax-bg');
+        const parallaxContents = document.querySelectorAll('.parallax-content');
+        let lastScrollY = window.scrollY;
+        let ticking = false;
+
+        window.addEventListener('scroll', () => {
+            lastScrollY = window.scrollY;
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    parallaxBgs.forEach(bg => {
+                        const speed = bg.getAttribute('data-speed');
+                        const rect = bg.parentElement.getBoundingClientRect();
+                        if (rect.top < window.innerHeight && rect.bottom > 0) {
+                            bg.style.transform = `translate3d(0, ${-(rect.top * speed)}px, 0)`;
+                        }
+                    });
+                    parallaxContents.forEach(content => {
+                        const speed = content.getAttribute('data-speed');
+                        const rect = content.parentElement.getBoundingClientRect();
+                        if (rect.top < window.innerHeight && rect.bottom > 0) {
+                            const yPos = (rect.top - window.innerHeight / 2) * speed;
+                            content.style.transform = `translate3d(0, ${yPos}px, 0)`;
+                        }
+                    });
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        }, { passive: true });
+
+        let scene, camera, renderer, luxuryObjects = [], targetScrollY = 0, currentScrollY = 0;
+        function init3DBackground() {
+            const canvas = document.getElementById('bg-canvas');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xF6F5F2);
+            scene.fog = new THREE.FogExp2(0xF6F5F2, 0.05);
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.z = 10;
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.8);
+            dirLight1.position.set(5, 10, 5);
+            scene.add(dirLight1);
+            const dirLight2 = new THREE.DirectionalLight(0xD4AF37, 0.3);
+            dirLight2.position.set(-5, -5, 2);
+            scene.add(dirLight2);
+
+            const darkMaterial = new THREE.MeshStandardMaterial({ color: 0x0B1325, roughness: 0.2 });
+            const warmMaterial = new THREE.MeshStandardMaterial({ color: 0xD4AF37, roughness: 0.6 });
+            const goldMaterial = new THREE.MeshStandardMaterial({ color: 0xD4AF37, roughness: 0.3, metalness: 0.8 });
+
+            const sphere = new THREE.Mesh(new THREE.SphereGeometry(2.5, 64, 64), warmMaterial);
+            sphere.position.set(4, 2, -5);
+            scene.add(sphere);
+            luxuryObjects.push({ mesh: sphere, rotSpeed: 0.001 });
+
+            const box1 = new THREE.Mesh(new THREE.BoxGeometry(1.5, 8, 0.2), darkMaterial);
+            box1.position.set(-5, -1, -3);
+            box1.rotation.z = Math.PI / 12;
+            scene.add(box1);
+            luxuryObjects.push({ mesh: box1, rotSpeed: 0.002 });
+
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(3, 0.05, 16, 100), goldMaterial);
+            ring.position.set(0, 0, -2);
+            ring.rotation.x = Math.PI / 3;
+            scene.add(ring);
+            luxuryObjects.push({ mesh: ring, rotSpeed: -0.003 });
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }, false);
+            window.addEventListener('scroll', () => { targetScrollY = window.scrollY * 0.005; }, false);
+            animate();
+        }
+        function animate() {
+            requestAnimationFrame(animate);
+            currentScrollY += (targetScrollY - currentScrollY) * 0.05;
+            camera.position.y = -currentScrollY * 2;
+            luxuryObjects.forEach((obj, index) => {
+                obj.mesh.rotation.x += obj.rotSpeed;
+                obj.mesh.rotation.y += obj.rotSpeed;
+                const parallaxEffect = currentScrollY * (index + 1) * 0.5;
+                if (obj.mesh.userData.originalY === undefined) obj.mesh.userData.originalY = obj.mesh.position.y;
+                obj.mesh.position.y = obj.mesh.userData.originalY + parallaxEffect;
+            });
+            camera.position.x = Math.sin(Date.now() * 0.0005) * 0.5;
+            camera.lookAt(0, camera.position.y, 0);
+            renderer.render(scene, camera);
+        }
+        window.onload = function() { init3DBackground(); window.scrollTo(0, 0); };
+    </script>
+</body>
+</html>
